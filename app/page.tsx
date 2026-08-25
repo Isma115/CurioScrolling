@@ -16,6 +16,7 @@ import {
   type TouchEvent as ReactTouchEvent,
   type WheelEvent as ReactWheelEvent,
 } from "react";
+import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 
@@ -41,12 +42,10 @@ type Collection = {
   items: ContentItem[];
 };
 
-const sampleVideo =
-  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
-const sampleAudio =
-  "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3";
 const libraryPath = "curi/library.json";
 const webLibraryKey = "curi-library";
+const settingsPath = "curi/settings.json";
+const webSettingsKey = "curi-settings";
 
 function mediaTypeFromFile(file: File): ContentType | null {
   if (file.type.startsWith("image/")) return "image";
@@ -119,6 +118,38 @@ async function writeLibrary(collections: Collection[]) {
   window.localStorage.setItem(webLibraryKey, data);
 }
 
+async function readStoredMode(): Promise<ThemeMode | null> {
+  try {
+    const result = Capacitor.isNativePlatform()
+      ? await Filesystem.readFile({
+          path: settingsPath,
+          directory: Directory.Data,
+          encoding: Encoding.UTF8,
+        })
+      : { data: window.localStorage.getItem(webSettingsKey) ?? "" };
+    if (!result.data) return null;
+    const parsed = JSON.parse(String(result.data)) as { mode?: string };
+    return parsed.mode === "dark" || parsed.mode === "light" ? parsed.mode : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeStoredMode(mode: ThemeMode) {
+  const data = JSON.stringify({ mode });
+  if (Capacitor.isNativePlatform()) {
+    await Filesystem.writeFile({
+      path: settingsPath,
+      directory: Directory.Data,
+      data,
+      encoding: Encoding.UTF8,
+      recursive: true,
+    });
+    return;
+  }
+  window.localStorage.setItem(webSettingsKey, data);
+}
+
 async function resolveStoredSource(localPath: string) {
   const result = await Filesystem.getUri({ path: localPath, directory: Directory.Data });
   return Capacitor.convertFileSrc(result.uri);
@@ -144,152 +175,235 @@ async function hydrateLibrary(collections: Collection[]) {
 
 const initialCollections: Collection[] = [
   {
-    id: "campo",
-    title: "Un día de campo",
+    id: "gente-nueva",
+    title: "Conocer gente nueva",
     accent: "mint",
     cover: "field-cover",
     items: [
       {
-        id: "campo-texto",
+        id: "gente-01",
         type: "text",
-        title: "El borde de la tarde",
+        title: "",
         excerpt:
-          "A las cinco, la sombra cruza la mesa y todo parece tener un poco más de tiempo. Guardé esa sensación para volver a ella cuando la ciudad acelere.",
-        theme: "sunset",
+          "Empieza por lugares donde sea natural coincidir: una clase, un club, un voluntariado o un grupo que comparta una afición. Repetir el mismo lugar facilita que las conversaciones aparezcan sin forzarlas.",
+        theme: "connection",
       },
       {
-        id: "campo-imagen",
-        type: "image",
-        title: "Donde termina el camino",
-        excerpt: "La última curva, el aire limpio y una luz tranquila.",
-        source:
-          "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85",
-        theme: "horizon",
+        id: "gente-02",
+        type: "text",
+        title: "",
+        excerpt:
+          "En vez de intentar impresionar, muestra curiosidad. Pregunta por algo concreto del lugar o de la actividad y escucha la respuesta completa; una conversación sencilla suele funcionar mejor que una presentación perfecta.",
+        theme: "conversation",
       },
       {
-        id: "campo-audio",
-        type: "audio",
-        title: "El sonido de volver",
-        excerpt: "Un pequeño paisaje sonoro para escuchar con los ojos cerrados.",
-        source: sampleAudio,
-        theme: "sound",
+        id: "gente-03",
+        type: "text",
+        title: "",
+        excerpt:
+          "Comparte también algo pequeño sobre ti: de dónde vienes, qué estás aprendiendo o qué plan te apetece hacer. Dar un poco de contexto ofrece a la otra persona un punto fácil desde el que continuar.",
+        theme: "openness",
       },
       {
-        id: "campo-video",
+        id: "gente-04",
+        type: "text",
+        title: "",
+        excerpt:
+          "Si hay buena conexión, propón un plan breve y concreto: tomar un café después, volver la próxima semana o intercambiar contacto. Una invitación sencilla deja espacio para aceptar sin presión.",
+        theme: "plan",
+      },
+      {
+        id: "gente-05",
+        type: "text",
+        title: "",
+        excerpt:
+          "Mantén el contacto con un mensaje relacionado con lo que hablasteis. No hace falta escribir mucho: la constancia amable, el respeto por los tiempos y aceptar un no hacen que una relación nueva pueda crecer con naturalidad.",
+        theme: "continuity",
+      },
+      {
+        id: "gente-video",
         type: "video",
-        title: "Hierba moviéndose",
-        excerpt: "No es una historia grande. Solo el viento haciendo su trabajo.",
-        source: sampleVideo,
-        theme: "grass",
+        title: "7 maneras fáciles de hacer nuevos amigos",
+        excerpt:
+          "Ideas prácticas para iniciar conversaciones y construir vínculos con gente nueva.",
+        source: "https://www.youtube.com/watch?v=Ln8Wx9MWyIE",
+        theme: "video-friends",
       },
     ],
   },
   {
-    id: "atlas",
-    title: "Atlas doméstico",
-    accent: "lilac",
+    id: "ciudad-nueva",
+    title: "Cómo moverse fácilmente por una ciudad nueva",
+    accent: "blue",
     cover: "atlas-cover",
     items: [
       {
-        id: "atlas-imagen",
-        type: "image",
-        title: "La taza azul",
-        excerpt: "El objeto más usado de la estantería también guarda un mapa.",
-        source:
-          "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=85",
-        theme: "blue",
-      },
-      {
-        id: "atlas-texto",
+        id: "ciudad-01",
         type: "text",
-        title: "Manual para volver",
+        title: "",
         excerpt:
-          "Dejar las llaves siempre en el mismo cuenco. Abrir la ventana antes de hacer café. Llamar a alguien solo para escuchar su voz.",
-        theme: "paper",
+          "Antes de salir, guarda un mapa de la zona y localiza tu alojamiento, una tienda básica y dos rutas de regreso. Lleva la dirección escrita o guardada sin conexión por si te quedas sin batería o cobertura.",
+        theme: "orientation",
       },
       {
-        id: "atlas-audio",
-        type: "audio",
-        title: "Notas de la cocina",
-        excerpt: "Tres sonidos que hacen que una casa sea casa.",
-        source: sampleAudio,
-        theme: "cobalt",
-      },
-    ],
-  },
-  {
-    id: "sobremesa",
-    title: "Sobremesa",
-    accent: "peach",
-    cover: "table-cover",
-    items: [
-      {
-        id: "sobremesa-texto",
+        id: "ciudad-02",
         type: "text",
-        title: "La pregunta que se queda",
-        excerpt: "Hay preguntas que no piden una respuesta, solo una silla libre en la mesa.",
-        theme: "peach",
+        title: "",
+        excerpt:
+          "Durante los primeros trayectos, usa puntos reconocibles y no solo nombres de calles: una plaza, un puente o una estación. Caminar un tramo ayuda a entender las distancias y a construir un mapa mental más fiable.",
+        theme: "landmarks",
       },
       {
-        id: "sobremesa-video",
+        id: "ciudad-03",
+        type: "text",
+        title: "",
+        excerpt:
+          "Combina transporte según el trayecto: caminar para distancias cortas, transporte público para cruzar la ciudad y taxi o vehículo compartido cuando la hora, el equipaje o la seguridad lo aconsejen. Revisa horarios antes de salir.",
+        theme: "transit",
+      },
+      {
+        id: "ciudad-04",
+        type: "text",
+        title: "",
+        excerpt:
+          "Pregunta a personas de confianza por las zonas y costumbres locales. En estaciones y lugares concurridos mantén tus pertenencias delante, evita enseñar objetos de valor y sigue las indicaciones oficiales si algo no te resulta claro.",
+        theme: "awareness",
+      },
+      {
+        id: "ciudad-05",
+        type: "text",
+        title: "",
+        excerpt:
+          "Para volver sin estrés, calcula unos minutos extra y conserva una alternativa sencilla. Cuando llegues, anota qué ruta funcionó, dónde estaban las paradas y qué parte te confundió: la ciudad se vuelve familiar muy rápido.",
+        theme: "return",
+      },
+      {
+        id: "ciudad-video",
         type: "video",
-        title: "Café para dos",
-        excerpt: "Una escena corta, grabada desde la esquina de la mesa.",
-        source: sampleVideo,
-        theme: "coffee",
-      },
-      {
-        id: "sobremesa-imagen",
-        type: "image",
-        title: "Después de la última palabra",
-        excerpt: "El silencio también puede tener una temperatura.",
-        source:
-          "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1400&q=85",
-        theme: "warm",
+        title: "Transporte público con Google Maps",
+        excerpt:
+          "Guía visual para planificar rutas, consultar horarios y combinar transportes en una ciudad nueva.",
+        source: "https://www.youtube.com/watch?v=ONU2Bb3gpxI",
+        theme: "video-maps",
       },
     ],
   },
   {
-    id: "madrugada",
-    title: "Madrugada lenta",
-    accent: "gold",
+    id: "mantenimiento-coche",
+    title: "Consejos básicos para mantener un coche",
+    accent: "cobalt",
     cover: "night-cover",
     items: [
       {
-        id: "madrugada-texto",
+        id: "coche-01",
         type: "text",
-        title: "Las luces del pasillo",
-        excerpt: "A veces la noche no quiere dormir; solo quiere que la acompañen un rato.",
-        theme: "night",
+        title: "",
+        excerpt:
+          "Consulta el manual del vehículo y sigue su calendario de revisiones. El mantenimiento preventivo suele ser más barato y seguro que esperar a que aparezca una avería; si algo no te resulta familiar, pide ayuda a un profesional.",
+        theme: "manual",
       },
       {
-        id: "madrugada-audio",
-        type: "audio",
-        title: "Frecuencia baja",
-        excerpt: "Un audio breve para bajar el ritmo antes de cerrar el día.",
-        source: sampleAudio,
-        theme: "violet",
+        id: "coche-02",
+        type: "text",
+        title: "",
+        excerpt:
+          "Comprueba con regularidad la presión y el desgaste de los neumáticos, siempre con los valores indicados por el fabricante. Revisa también que la rueda de repuesto o el kit antipinchazos estén disponibles.",
+        theme: "tires",
       },
       {
-        id: "madrugada-imagen",
-        type: "image",
-        title: "La ventana encendida",
-        excerpt: "Una sola ventana basta para que una calle no se sienta vacía.",
-        source:
-          "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1400&q=85",
-        theme: "midnight",
+        id: "coche-03",
+        type: "text",
+        title: "",
+        excerpt:
+          "Con el motor frío y el coche en una superficie plana, revisa el nivel de aceite según el procedimiento del manual. No abras el circuito del refrigerante cuando esté caliente; espera a que el motor se enfríe por completo.",
+        theme: "fluids",
       },
       {
-        id: "madrugada-video",
+        id: "coche-04",
+        type: "text",
+        title: "",
+        excerpt:
+          "Observa los niveles y posibles fugas de limpiaparabrisas, frenos y otros fluidos que indique el manual. Una mancha nueva bajo el coche, un olor extraño o un nivel que baja repetidamente merece una revisión.",
+        theme: "checks",
+      },
+      {
+        id: "coche-05",
+        type: "text",
+        title: "",
+        excerpt:
+          "Prueba las luces, los limpiaparabrisas y el claxon de vez en cuando. Mantén limpios los cristales y comprueba que la batería esté bien sujeta; si aparecen corrosión, fallos eléctricos o arranques lentos, consulta antes de manipularla.",
+        theme: "visibility",
+      },
+      {
+        id: "coche-06",
+        type: "text",
+        title: "",
+        excerpt:
+          "Si se enciende un testigo rojo, sube la temperatura o notas un cambio brusco en frenos, dirección o motor, detente en un lugar seguro y busca asistencia. No sigas conduciendo solo para llegar a destino.",
+        theme: "safety",
+      },
+      {
+        id: "coche-video",
         type: "video",
-        title: "Antes del primer tren",
-        excerpt: "La ciudad respira justo antes de volver a empezar.",
-        source: sampleVideo,
-        theme: "train",
+        title: "Mecánica de coches: trucos y consejos",
+        excerpt:
+          "Vídeo introductorio de mecánica para acompañar las revisiones básicas del vehículo.",
+        source: "https://www.youtube.com/watch?v=kYLCaF8oU7M",
+        theme: "video-mechanics",
       },
     ],
   },
 ];
+
+const legacyExampleCollectionIds = new Set(["campo", "atlas", "sobremesa", "madrugada"]);
+const legacyExampleItemIds = new Set([
+  "campo-texto",
+  "campo-imagen",
+  "campo-audio",
+  "campo-video",
+  "atlas-imagen",
+  "atlas-texto",
+  "atlas-audio",
+  "sobremesa-texto",
+  "sobremesa-video",
+  "sobremesa-imagen",
+  "madrugada-texto",
+  "madrugada-audio",
+  "madrugada-imagen",
+  "madrugada-video",
+]);
+
+function removeLegacyExamples(collections: Collection[]) {
+  return collections
+    .map((collection) => {
+      if (!legacyExampleCollectionIds.has(collection.id)) return collection;
+      const remainingItems = collection.items.filter((item) => !legacyExampleItemIds.has(item.id));
+      return remainingItems.length > 0 ? { ...collection, items: remainingItems } : null;
+    })
+    .filter((collection): collection is Collection => collection !== null);
+}
+
+function mergeDefaultCollections(collections: Collection[]) {
+  const cleanedCollections = removeLegacyExamples(collections);
+  const defaultsById = new Map(initialCollections.map((collection) => [collection.id, collection]));
+  const mergedCollections = cleanedCollections.map((collection) => {
+    const defaults = defaultsById.get(collection.id);
+    if (!defaults) return collection;
+    const existingItemIds = new Set(collection.items.map((item) => item.id));
+    return {
+      ...collection,
+      items: [
+        ...collection.items,
+        ...defaults.items.filter((item) => !existingItemIds.has(item.id)),
+      ],
+    };
+  });
+  const existingIds = new Set(mergedCollections.map((collection) => collection.id));
+  return [
+    ...mergedCollections,
+    ...initialCollections.filter((collection) => !existingIds.has(collection.id)),
+  ];
+}
 
 const typeLabels: Record<ContentType, string> = {
   text: "Texto",
@@ -303,6 +417,91 @@ function typeSymbol(type: ContentType) {
   if (type === "video") return "▷";
   if (type === "audio") return "◖";
   return "Aa";
+}
+
+function youtubeEmbedSource(source: string) {
+  try {
+    const url = new URL(source);
+    const hostname = url.hostname.toLowerCase();
+    let videoId = "";
+
+    if (hostname === "youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    } else if (hostname === "youtube.com" || hostname.endsWith(".youtube.com")) {
+      if (url.pathname === "/watch") {
+        videoId = url.searchParams.get("v") ?? "";
+      } else if (url.pathname.startsWith("/embed/")) {
+        videoId = url.pathname.split("/").filter(Boolean)[1] ?? "";
+      }
+    }
+
+    return /^[A-Za-z0-9_-]{11}$/.test(videoId)
+      ? `https://www.youtube.com/embed/${videoId}?rel=0`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+const textCardCharacterLimit = 280;
+
+function lastSentenceBoundary(text: string, limit: number) {
+  let boundary = -1;
+  const end = Math.min(text.length, limit);
+  for (let index = 0; index < end; index += 1) {
+    if (!".!?…".includes(text[index] ?? "")) continue;
+    let candidate = index + 1;
+    while (candidate < text.length && "\"'»”)]}".includes(text[candidate] ?? "")) {
+      candidate += 1;
+    }
+    if (candidate >= text.length || /\s/.test(text[candidate] ?? "")) boundary = candidate;
+  }
+  return boundary;
+}
+
+function splitLongParagraph(paragraph: string) {
+  const chunks: string[] = [];
+  let remaining = paragraph.trim();
+  while (remaining.length > textCardCharacterLimit) {
+    let cut = lastSentenceBoundary(remaining, textCardCharacterLimit);
+    if (cut < Math.floor(textCardCharacterLimit * 0.55)) {
+      cut = remaining.lastIndexOf(" ", textCardCharacterLimit);
+    }
+    if (cut <= 0) cut = textCardCharacterLimit;
+    chunks.push(remaining.slice(0, cut).trim());
+    remaining = remaining.slice(cut).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+function splitTextIntoCards(text: string) {
+  const paragraphs = text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n+/)
+    .map((paragraph) => paragraph.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean);
+  const cards: string[] = [];
+  let current = "";
+
+  for (const paragraph of paragraphs) {
+    for (const chunk of splitLongParagraph(paragraph)) {
+      if (!current) {
+        current = chunk;
+        continue;
+      }
+      const combined = `${current}\n\n${chunk}`;
+      if (combined.length <= textCardCharacterLimit) {
+        current = combined;
+      } else {
+        cards.push(current);
+        current = chunk;
+      }
+    }
+  }
+
+  if (current) cards.push(current);
+  return cards;
 }
 
 function MediaBlock({ item }: { item: ContentItem }) {
@@ -320,6 +519,23 @@ function MediaBlock({ item }: { item: ContentItem }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.source} alt={item.title} />
       </figure>
+    );
+  }
+
+  const youtubeSource = item.type === "video" && item.source ? youtubeEmbedSource(item.source) : null;
+
+  if (item.type === "video" && youtubeSource) {
+    return (
+      <div className="video-media youtube-media">
+        <iframe
+          src={youtubeSource}
+          title={item.title || "Vídeo de YouTube"}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
     );
   }
 
@@ -363,7 +579,7 @@ function MediaBlock({ item }: { item: ContentItem }) {
 
 export default function Home() {
   const [collections, setCollections] = useState<Collection[]>(initialCollections);
-  const [activeCollectionId, setActiveCollectionId] = useState("campo");
+  const [activeCollectionId, setActiveCollectionId] = useState("gente-nueva");
   const [activeItemIndex, setActiveItemIndex] = useState(0);
   const [mode, setMode] = useState<ThemeMode>("light");
   const [surfaceColors, setSurfaceColors] = useState<Record<ThemeMode, string>>({
@@ -390,6 +606,7 @@ export default function Home() {
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const isTransitioning = useRef(false);
+  const leftArrowTapTimer = useRef<number | null>(null);
 
   const activeCollection =
     collections.find((collection) => collection.id === activeCollectionId) ??
@@ -397,7 +614,7 @@ export default function Home() {
   const activeItem = activeCollection.items[activeItemIndex] ?? activeCollection.items[0];
   const activeItemTitle = activeItem.title?.trim() ?? "";
   const hasActiveItemTitle = activeItemTitle.length > 0;
-  const isEditing = editingItemId === activeItem.id && activeItem.type === "text";
+  const isEditing = editingItemId === activeItem.id;
   const surfaceColor = surfaceColors[mode];
   const readerStyle = { "--reader-surface": surfaceColor } as CSSProperties;
   const readerTransitionClass =
@@ -414,18 +631,23 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const storedCollections = await readLibrary();
+      const [storedCollections, storedMode] = await Promise.all([
+        readLibrary(),
+        readStoredMode(),
+      ]);
       if (cancelled) return;
-      if (storedCollections) {
-        const hydratedCollections = await hydrateLibrary(storedCollections);
-        if (cancelled) return;
-        setCollections(hydratedCollections);
-        const storedActiveCollection = hydratedCollections.find(
-          (collection) => collection.id === "campo",
-        );
-        setActiveCollectionId(storedActiveCollection?.id ?? hydratedCollections[0]?.id ?? "campo");
-        setActiveItemIndex(0);
-      }
+      if (storedMode) setMode(storedMode);
+      const collectionsToHydrate = mergeDefaultCollections(storedCollections ?? []);
+      const hydratedCollections = await hydrateLibrary(collectionsToHydrate);
+      if (cancelled) return;
+      setCollections(hydratedCollections);
+      const storedActiveCollection = hydratedCollections.find(
+        (collection) => collection.id === "gente-nueva",
+      );
+      setActiveCollectionId(
+        storedActiveCollection?.id ?? hydratedCollections[0]?.id ?? "gente-nueva",
+      );
+      setActiveItemIndex(0);
       setIsLibraryReady(true);
     })();
     return () => {
@@ -437,6 +659,11 @@ export default function Home() {
     if (!isLibraryReady) return;
     void writeLibrary(collections).catch(() => undefined);
   }, [collections, isLibraryReady]);
+
+  useEffect(() => {
+    if (!isLibraryReady) return;
+    void writeStoredMode(mode).catch(() => undefined);
+  }, [mode, isLibraryReady]);
 
   const filteredCollections = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -504,7 +731,6 @@ export default function Home() {
   };
 
   const startEditing = () => {
-    if (activeItem.type !== "text") return;
     setDraftTitle(activeItem.title ?? "");
     setDraftExcerpt(activeItem.excerpt);
     setEditingItemId(activeItem.id);
@@ -647,21 +873,71 @@ export default function Home() {
     }
   };
 
+  const exitApplication = async () => {
+    if (Capacitor.isNativePlatform()) {
+      await App.exitApp();
+      return;
+    }
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    window.close();
+  };
+
+  const handlePreviousArrow = () => {
+    if (leftArrowTapTimer.current !== null) {
+      window.clearTimeout(leftArrowTapTimer.current);
+      leftArrowTapTimer.current = null;
+      void exitApplication();
+      return;
+    }
+    changeItem(-1);
+    leftArrowTapTimer.current = window.setTimeout(() => {
+      leftArrowTapTimer.current = null;
+    }, 360);
+  };
+
+  const openTextSplitter = async () => {
+    setImportType("text");
+    setImportTitle("");
+    try {
+      const clipboardText = await navigator.clipboard.readText();
+      setImportDescription(clipboardText.trim());
+    } catch {
+      setImportDescription("");
+    }
+    setIsImporterOpen(true);
+  };
+
   const addContent = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-      const newItem: ContentItem = {
-        id: `imported-${activeCollectionId}-${activeCollection.items.length + 1}`,
-        type: importType,
-        title: importTitle.trim(),
-      excerpt: importDescription.trim(),
-      source: importType === "text" ? undefined : importSource.trim() || undefined,
-      theme: "imported",
-    };
+    const textCards = importType === "text" ? splitTextIntoCards(importDescription) : [];
+    if (importType === "text" && textCards.length === 0) return;
+    const newItems: ContentItem[] =
+      importType === "text"
+        ? textCards.map((excerpt, index) => ({
+            id: `imported-${activeCollectionId}-${activeCollection.items.length + index + 1}`,
+            type: "text",
+            title: index === 0 ? importTitle.trim() : "",
+            excerpt,
+            theme: "imported",
+          }))
+        : [
+            {
+              id: `imported-${activeCollectionId}-${activeCollection.items.length + 1}`,
+              type: importType,
+              title: importTitle.trim(),
+              excerpt: importDescription.trim(),
+              source: importSource.trim() || undefined,
+              theme: "imported",
+            },
+          ];
     const newIndex = activeCollection.items.length;
     setCollections((current) =>
       current.map((collection) =>
         collection.id === activeCollectionId
-          ? { ...collection, items: [...collection.items, newItem] }
+          ? { ...collection, items: [...collection.items, ...newItems] }
           : collection,
       ),
     );
@@ -765,17 +1041,25 @@ export default function Home() {
               <span aria-hidden="true">↥</span>
               <span>Cargar</span>
             </button>
-            {activeItem.type === "text" && (
-              <button
-                className="edit-button"
-                type="button"
-                onClick={isEditing ? saveEditing : startEditing}
-                aria-label={isEditing ? "Guardar" : "Editar"}
-                title={isEditing ? "Guardar" : "Editar"}
-              >
-                <span aria-hidden="true">{isEditing ? "✓" : "✎"}</span>
-              </button>
-            )}
+            <button
+              className="upload-button paste-text-button"
+              type="button"
+              onClick={() => void openTextSplitter()}
+              aria-label="Pegar texto"
+              title="Pegar texto"
+            >
+              <span aria-hidden="true">≡</span>
+              <span>Pegar texto</span>
+            </button>
+            <button
+              className="edit-button"
+              type="button"
+              onClick={isEditing ? saveEditing : startEditing}
+              aria-label={isEditing ? "Guardar" : "Editar"}
+              title={isEditing ? "Guardar" : "Editar"}
+            >
+              <span aria-hidden="true">{isEditing ? "✓" : "✎"}</span>
+            </button>
             <label className="color-picker" title="Color del contenido">
               <input
                 type="color"
@@ -833,8 +1117,8 @@ export default function Home() {
                       <textarea
                         value={draftExcerpt}
                         onChange={(event) => setDraftExcerpt(event.target.value)}
-                        aria-label="Texto"
-                        placeholder="Escribe aquí el contenido"
+                        aria-label={activeItem.type === "text" ? "Texto" : "Descripción"}
+                        placeholder={activeItem.type === "text" ? "Escribe aquí el contenido" : "Descripción (opcional)"}
                         rows={8}
                       />
                     </div>
@@ -867,7 +1151,13 @@ export default function Home() {
             </div>
 
             <div className="reader-controls">
-              <button type="button" onClick={() => changeItem(-1)} aria-label="Pieza anterior">←</button>
+              <button
+                type="button"
+                onClick={handlePreviousArrow}
+                aria-label="Pieza anterior; doble toque para salir"
+              >
+                ←
+              </button>
               <button type="button" onClick={() => changeItem(1)} aria-label="Pieza siguiente">→</button>
             </div>
           </div>
@@ -946,7 +1236,12 @@ export default function Home() {
                   </div>
                 </>
               )}
-              <button className="modal-submit" type="submit" aria-label="Guardar">
+              <button
+                className={`modal-submit ${importType === "text" ? "modal-submit-paste-text" : ""}`}
+                type="submit"
+                aria-label={importType === "text" ? "Pegar texto" : "Guardar"}
+              >
+                {importType === "text" && <span>Pegar texto</span>}
                 <span>↗</span>
               </button>
             </form>

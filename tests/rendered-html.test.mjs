@@ -29,12 +29,15 @@ test("server-renders the Curi reader", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Curi — pequeñas cosas, bien guardadas<\/title>/i);
-  assert.match(html, /Un día de campo/i);
-  assert.match(html, /El borde de la tarde/i);
-  assert.match(html, /Atlas doméstico/i);
+  assert.match(html, /Conocer gente nueva/i);
+  assert.match(html, /Cómo moverse fácilmente por una ciudad nueva/i);
+  assert.match(html, /Consejos básicos para mantener un coche/i);
+  assert.match(html, /Empieza por lugares donde sea natural coincidir/i);
   assert.match(html, /class="edit-button"/i);
   assert.match(html, /✎/i);
+  assert.match(html, /Pieza anterior; doble toque para salir/i);
   assert.match(html, />Cargar<\/span>/i);
+  assert.match(html, /Pegar texto/i);
   assert.match(html, /accept="image\/\*,video\/\*,audio\/\*"/i);
   assert.match(html, /type="color"/i);
   assert.match(html, /--reader-surface/i);
