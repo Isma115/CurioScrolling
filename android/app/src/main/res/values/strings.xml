@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Curi</string>
+    <string name="title_activity_main">Curi</string>
+    <string name="package_name">com.curi.reader</string>
+    <string name="custom_url_scheme">com.curi.reader</string>
+</resources>
