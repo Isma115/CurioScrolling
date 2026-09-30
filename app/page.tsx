@@ -221,6 +221,38 @@ const initialCollections: Collection[] = [
         theme: "continuity",
       },
       {
+        id: "gente-06",
+        type: "text",
+        title: "Cuando tienes poco tiempo",
+        excerpt:
+          "Si el trabajo y tus responsabilidades llenan la semana, no necesitas reservar una tarde entera. Elige una actividad fuera del trabajo que puedas repetir cada semana o cada quince días: una clase breve, un grupo de lectura, deporte, idiomas o un voluntariado puntual. La frecuencia crea oportunidades sin exigirte demasiado tiempo.",
+        theme: "small-rhythm",
+      },
+      {
+        id: "gente-07",
+        type: "text",
+        title: "Aprovecha los ratos que ya existen",
+        excerpt:
+          "Busca espacios que encajen con tu rutina fuera del trabajo: caminar por tu barrio, una cafetería, una biblioteca, un mercado, un gimnasio o una actividad cerca de casa. Llega unos minutos antes y quédate un poco después para saludar y conversar; la clave es coincidir varias veces, no conocer a alguien a toda prisa.",
+        theme: "daily-rhythm",
+      },
+      {
+        id: "gente-08",
+        type: "text",
+        title: "Haz invitaciones fáciles de sostener",
+        excerpt:
+          "Cuando alguien te caiga bien, propón algo compatible con una agenda llena: un café de 30 minutos, un paseo, una clase o una videollamada breve. Si no puede, concreta otra fecha o déjalo abierto sin presionar. Una relación puede crecer con encuentros cortos pero repetidos.",
+        theme: "low-pressure",
+      },
+      {
+        id: "gente-09",
+        type: "text",
+        title: "Protege tu energía",
+        excerpt:
+          "Empieza con un solo espacio social y una meta pequeña, como conversar con una persona nueva o aceptar un plan al mes. Escoge actividades que de verdad te interesen y que estén cerca; así conocer gente nueva se convierte en una parte realista de tu vida, no en otra obligación.",
+        theme: "sustainable",
+      },
+      {
         id: "gente-video",
         type: "video",
         title: "7 maneras fáciles de hacer nuevos amigos",
